@@ -1,0 +1,81 @@
+FINAL SYSTEM FLOW (What we will build)
+1️⃣ ENTRY CONTROL (Most Important)
+
+Step 1 → User clicks “Tatkal Booking”
+→ Immediately goes into Virtual Waiting Room
+
+Gets:
+Token ID
+Queue position
+Estimated time
+
+👉 No search allowed before queue
+👉 This protects backend
+
+2️⃣ SMART QUEUE SYSTEM
+Queue is per train + per date + per quota
+System releases users in controlled batches
+
+Example:
+
+Every second → allow 500 users
+
+👉 Prevents spike crash
+
+3️⃣ BOOKING WINDOW (Critical Phase)
+
+When user reaches front:
+
+👉 Gets temporary booking window (5 min)
+
+Now user can:
+
+Search trains
+Select seat
+Enter details
+4️⃣ SEAT LOCK SYSTEM (Correct Version)
+
+When user selects seat:
+
+👉 System does:
+
+Soft lock seat (not final)
+Start timer (5 min visible)
+
+Rules:
+
+If time ends → seat released
+If user leaves → seat released
+If payment fails → seat stays until timer ends
+5️⃣ PAYMENT SYSTEM (Fix your biggest problem)
+
+Here’s the fix for:
+
+payment success but no ticket
+
+👉 Use 2-phase commit logic (simplified)
+
+Flow:
+
+Step 1 → Seat locked
+Step 2 → Payment initiated
+Step 3 → Payment success → confirm booking
+Step 4 → If booking fails → auto refund triggered
+
+👉 Never leave user in “lost money” state
+
+6️⃣ FAILURE HANDLING (Real version)
+Case 1: User refresh
+Resume using token
+Don’t restart queue
+Case 2: Server crash
+Queue stored in DB (Redis / Kafka style)
+System recovers state
+Case 3: Internet drop
+Timer continues
+User can resume within lock time
+7️⃣ FAIRNESS + ANTI-BOT
+Randomized queue entry (not first-click wins)
+Rate limiting
+CAPTCHA at entry
+Device fingerprinting
